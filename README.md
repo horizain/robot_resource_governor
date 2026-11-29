@@ -12,7 +12,7 @@
 ## 独立构建（零 ROS 依赖）
 
 ```bash
-cmake -S src/robot_resource_governor -B build_rrg \
+cmake -S . -B build_rrg \
   -DRRG_BUILD_ROS=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build_rrg -j"$(nproc)"
 ctest --test-dir build_rrg --output-on-failure
@@ -26,5 +26,5 @@ ctest --test-dir build_rrg --output-on-failure
 ```bash
 colcon build --packages-select robot_resource_governor --cmake-args -DCMAKE_BUILD_TYPE=Release
 ros2 run robot_resource_governor robot_resource_governor_node \
-  --ros-args --params-file src/robot_resource_governor/config/governor.yaml
+  --ros-args --params-file config/governor.yaml
 ```

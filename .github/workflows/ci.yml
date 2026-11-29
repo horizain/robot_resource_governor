@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standalone-and-ros2:
+    name: Core Release + ASan/UBSan + ROS 2 Jazzy Lint
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy-ros-base
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq \
+            cmake g++ libgtest-dev cppcheck \
+            python3-colcon-common-extensions \
+            ros-jazzy-diagnostic-msgs \
+            ros-jazzy-ament-cmake-gtest \
+            ros-jazzy-ament-lint-auto \
+            ros-jazzy-ament-lint-common
+
+      - name: Standalone CMake Release & ASan/UBSan tests
+        shell: bash
+        run: |
+          set -e
+          cmake -S . -B /tmp/rrg_rel \
+            -DRRG_BUILD_ROS=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/rrg_rel -j"$(nproc)"
+          ctest --test-dir /tmp/rrg_rel --output-on-failure
+          /tmp/rrg_rel/robot_resource_governor_daemon --dry-run --once
+          cmake -S . -B /tmp/rrg_asan \
+            -DRRG_BUILD_ROS=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build /tmp/rrg_asan -j"$(nproc)"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+            ctest --test-dir /tmp/rrg_asan --output-on-failure
+
+      - name: ROS 2 Jazzy Colcon Build, Test & Lint
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths . --packages-select robot_resource_governor \
+            --cmake-args -DCMAKE_BUILD_TYPE=Release
+          colcon test --base-paths . --packages-select robot_resource_governor \
+            --event-handlers console_cohesion+
+          colcon test-result --all --verbose
