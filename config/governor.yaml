@@ -1,0 +1,10 @@
+/**:
+  ros__parameters:
+    cgroup_root: "/sys/fs/cgroup/robot_governor"
+    dry_run: false
+    interval_ms: 1000
+    cpu_high_pct: 85.0
+    cpu_low_pct: 65.0
+    temp_high_c: 80.0
+    temp_low_c: 72.0
+    max_process_rss_mb: 512.0

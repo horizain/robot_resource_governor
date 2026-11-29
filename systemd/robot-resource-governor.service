@@ -1,0 +1,13 @@
+[Unit]
+Description=Robot Resource Governor (CPU Topology, cgroup v2 & Thermal Shedding)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/robot_resource_governor_daemon --cgroup-root /sys/fs/cgroup/robot_governor --interval-ms 1000
+Restart=on-failure
+RestartSec=2
+Delegate=yes
+
+[Install]
+WantedBy=multi-user.target
