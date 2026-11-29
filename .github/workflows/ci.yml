@@ -54,7 +54,9 @@ jobs:
           set -e
           source /opt/ros/jazzy/setup.bash
           colcon build --base-paths . --packages-select robot_resource_governor \
+            --build-base /tmp/rrg_colcon_build --install-base /tmp/rrg_colcon_install \
             --cmake-args -DCMAKE_BUILD_TYPE=Release
           colcon test --base-paths . --packages-select robot_resource_governor \
+            --build-base /tmp/rrg_colcon_build --install-base /tmp/rrg_colcon_install \
             --event-handlers console_cohesion+
-          colcon test-result --all --verbose
+          colcon test-result --test-result-base /tmp/rrg_colcon_build --all --verbose
