@@ -26,7 +26,7 @@ namespace
 
 std::atomic<bool> g_stop{false};
 
-void handle_signal(int)
+void handle_signal([[maybe_unused]] int sig)
 {
   g_stop.store(true);
 }

@@ -95,6 +95,7 @@ public:
 
 private:
   void apply_pool_configs(int bg_cpu_max_pct);
+  void run_loop();
   const ThreadRule * match_rule(
     const std::string & proc_comm, const std::string & thread_comm) const;
 

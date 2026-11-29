@@ -137,20 +137,23 @@ GovernorStatus ResourceGovernor::tick(double now_s)
   return st;
 }
 
+void ResourceGovernor::run_loop()
+{
+  const int sleep_ms = (cfg_.interval_ms > 100) ? cfg_.interval_ms : 1000;
+  while (running_.load()) {
+    const double now_s = std::chrono::duration<double>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+    (void)tick(now_s);
+    for (int waited = 0; waited < sleep_ms && running_.load(); waited += 50) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+  }
+}
+
 void ResourceGovernor::start()
 {
   if (running_.exchange(true)) {return;}
-  worker_ = std::thread([this]() {
-      const int sleep_ms = (cfg_.interval_ms > 100) ? cfg_.interval_ms : 1000;
-      while (running_.load()) {
-        const double now_s = std::chrono::duration<double>(
-          std::chrono::steady_clock::now().time_since_epoch()).count();
-        (void)tick(now_s);
-        for (int waited = 0; waited < sleep_ms && running_.load(); waited += 50) {
-          std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        }
-      }
-    });
+  worker_ = std::thread(&ResourceGovernor::run_loop, this);
 }
 
 void ResourceGovernor::stop()

@@ -102,7 +102,9 @@ bool matches_any(
 }  // namespace
 
 ProcMonitor::ProcMonitor(std::string proc_root, std::string thermal_root)
-: proc_root_(std::move(proc_root)), thermal_root_(std::move(thermal_root)) {}
+: proc_root_(std::move(proc_root)), thermal_root_(std::move(thermal_root))
+{
+}
 
 bool ProcMonitor::read_total_cpu_ticks(
   std::uint64_t & total, std::uint64_t & idle) const
@@ -176,7 +178,7 @@ SystemSnapshot ProcMonitor::sample(
 
   const double dt_s = (prev_stamp_s_ > 0.0 && now_s > prev_stamp_s_) ?
     (now_s - prev_stamp_s_) : 0.0;
-  const long clk_tck_raw = ::sysconf(_SC_CLK_TCK);
+  const auto clk_tck_raw = ::sysconf(_SC_CLK_TCK);
   const double clk_tck = clk_tck_raw > 0 ? static_cast<double>(clk_tck_raw) : 100.0;
 
   std::unordered_map<int, std::uint64_t> next_ticks;
