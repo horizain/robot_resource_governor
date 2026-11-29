@@ -8,3 +8,11 @@
     temp_high_c: 80.0
     temp_low_c: 72.0
     max_process_rss_mb: 512.0
+    # 动态参数降载联动（开启后按 shed_level 异步调整目标节点 scan_subsample 与 global_max_time_ms）
+    shed_enable: false
+    shed_target_node: "scan_localizer"
+    shed_subsample_normal: 2
+    shed_subsample_throttle: 3
+    shed_subsample_overload: 4
+    shed_global_time_normal_ms: 250.0
+    shed_global_time_overload_ms: 120.0
