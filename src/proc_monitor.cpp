@@ -120,7 +120,9 @@ bool ProcMonitor::read_total_cpu_ticks(
   }
   if (count < 4) {return false;}
   total = 0;
-  for (int i = 0; i < count; ++i) {total += vals[i];}
+  for (int i = 0; i < count; ++i) {
+    total += vals[i];
+  }
   idle = vals[3] + (count > 4 ? vals[4] : 0u);
   return true;
 }
